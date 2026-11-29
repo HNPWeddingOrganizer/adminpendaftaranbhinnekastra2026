@@ -782,31 +782,51 @@
                 </button>
             </div>
 
-            <!-- TAB ATUR TWIBBON -->
+            <!-- TAB ATUR TWIBBON (TERPISAH BHINNEKASTRA & TRIPATI) -->
             <div id="tabTwibbon" class="tab-content hidden max-w-3xl mx-auto w-full">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full">
-                    <h2 class="text-xl font-bold mb-4">Pengaturan Twibbon</h2>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 border-b pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold">Pengaturan Twibbon</h2>
+                            <p class="text-xs text-gray-500 mt-0.5">Atur frame dan caption Twibbon terpisah untuk Bhinnekastra dan Tripati.</p>
+                        </div>
+                        <span id="twibbonActiveProgramBadge" class="status-badge prog-badge-bhinn self-start sm:self-center">Program Bhinnekastra</span>
+                    </div>
+
+                    <!-- Switcher Program Twibbon -->
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button type="button" id="btnTwibbonTabBhinn" onclick="switchAdminTwibbonProgram('Bhinnekastra')"
+                            class="py-3 px-4 rounded-xl font-bold text-sm border-2 border-[#A3496C] bg-[#FFF5F8] text-[#A3496C] transition flex items-center justify-center gap-2">
+                            <i class="fas fa-flag"></i> Twibbon Bhinnekastra
+                        </button>
+                        <button type="button" id="btnTwibbonTabTripati" onclick="switchAdminTwibbonProgram('Tripati')"
+                            class="py-3 px-4 rounded-xl font-bold text-sm border-2 border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-award"></i> Twibbon Tripati
+                        </button>
+                    </div>
                     
                     <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-200 text-center">
-                        <p class="text-sm font-semibold text-gray-600 mb-2">Pratinjau Frame Aktif Saat Ini</p>
+                        <p class="text-sm font-semibold text-gray-600 mb-3" id="twibbonPreviewTitle">Pratinjau Frame Bhinnekastra Saat Ini</p>
                         <div class="flex justify-center">
-                            <div class="relative w-48 h-48 rounded-lg overflow-hidden border border-gray-300" style="background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;">
-                                <img id="adminTwibbonPreview" src="" alt="Belum ada frame" class="w-full h-full object-contain hidden">
+                            <div class="relative w-56 max-w-full aspect-square rounded-xl overflow-hidden border border-gray-300 flex items-center justify-center" style="background-image: linear-gradient(45deg, #d6d3d1 25%, transparent 25%), linear-gradient(-45deg, #d6d3d1 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d6d3d1 75%), linear-gradient(-45deg, transparent 75%, #d6d3d1 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px;">
+                                <img id="adminTwibbonPreview" src="" alt="Belum ada frame" class="max-w-full max-h-full w-full h-full object-contain hidden">
                                 <p id="adminTwibbonEmpty" class="text-xs text-gray-500 absolute inset-0 flex items-center justify-center">Belum disetting</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="form-group mb-4">
-                        <label class="block text-sm font-semibold mb-2">Ganti Frame Twibbon (Wajib PNG Transparan)</label>
-                        <input type="file" id="twibbonFrame" accept="image/png" class="w-full border p-2 rounded-xl text-sm">
-                        <p class="text-xs text-gray-500 mt-1">*Hanya upload jika ingin mengganti frame saat ini.</p>
+                        <label class="block text-sm font-semibold mb-2" id="twibbonFileLabel">Ganti Frame Twibbon Bhinnekastra (Wajib PNG Transparan)</label>
+                        <input type="file" id="twibbonFrame" accept="image/png" onchange="previewSelectedTwibbonFile(this)" class="w-full border p-2 rounded-xl text-sm">
+                        <p class="text-xs text-gray-500 mt-1">*Hanya upload jika ingin mengganti frame program ini saat ini.</p>
                     </div>
                     <div class="form-group mb-6">
-                        <label class="block text-sm font-semibold mb-2">Caption Twibbon</label>
+                        <label class="block text-sm font-semibold mb-2" id="twibbonCaptionLabel">Caption Twibbon Bhinnekastra</label>
                         <textarea id="twibbonCaption" rows="6" class="w-full border p-3 rounded-xl text-sm" placeholder="Tulis caption default di sini..."></textarea>
                     </div>
-                    <button onclick="saveTwibbonAdmin()" class="bg-[#B05C36] hover:bg-[#8C4524] text-white px-6 py-3 rounded-xl font-bold transition w-full"><i class="fas fa-save mr-2"></i> Simpan Pengaturan Twibbon</button>
+                    <button id="btnSaveTwibbonAdmin" onclick="saveTwibbonAdmin()" class="bg-[#B05C36] hover:bg-[#8C4524] text-white px-6 py-3 rounded-xl font-bold transition w-full">
+                        <i class="fas fa-save mr-2"></i> Simpan Twibbon Bhinnekastra
+                    </button>
                 </div>
             </div>
             
@@ -815,8 +835,8 @@
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP TERBARU HASIL DEPLOY kode.gs
-    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycby_XQRAS_HqW4V1VBCyVYzWu9yByJtrzxAgmCkKV7sKR6VfKooDzc3xJRuBTBu8mkV3/exec';
+    // URL WEB APP TERBARU HASIL DEPLOY kode.gs
+    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycby6sFC3UN6sPKmcJqp4zpsXxpht2u8VsONppmDQqoxVJxRqVK2nH4qHjKNLt-gMKpl4/exec';
     
     let allData = []; 
     let activeProgram = 'Bhinnekastra'; // 'Bhinnekastra' atau 'Tripati'
@@ -1790,30 +1810,105 @@
         }
     }
 
+    // --- PENGATURAN TWIBBON TERPISAH (BHINNEKASTRA & TRIPATI) ---
+    let adminTwibbonProgram = 'Bhinnekastra';
+    let twibbonConfigCache = {
+        Bhinnekastra: { frameUrl: '', caption: '' },
+        Tripati: { frameUrl: '', caption: '' }
+    };
+
+    function switchAdminTwibbonProgram(program) {
+        adminTwibbonProgram = program === 'Tripati' ? 'Tripati' : 'Bhinnekastra';
+        document.getElementById('twibbonFrame').value = '';
+        renderAdminTwibbonUI();
+    }
+
+    function previewSelectedTwibbonFile(input) {
+        const file = input && input.files ? input.files[0] : null;
+        if (!file) {
+            renderAdminTwibbonUI();
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const previewImg = document.getElementById('adminTwibbonPreview');
+            const emptyText = document.getElementById('adminTwibbonEmpty');
+            previewImg.src = e.target.result;
+            previewImg.classList.remove('hidden');
+            emptyText.classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function renderAdminTwibbonUI() {
+        const isTripati = adminTwibbonProgram === 'Tripati';
+        const data = twibbonConfigCache[adminTwibbonProgram] || { frameUrl: '', caption: '' };
+
+        const btnBhinn = document.getElementById('btnTwibbonTabBhinn');
+        const btnTrip = document.getElementById('btnTwibbonTabTripati');
+        const badge = document.getElementById('twibbonActiveProgramBadge');
+        const saveBtn = document.getElementById('btnSaveTwibbonAdmin');
+
+        if (isTripati) {
+            btnBhinn.className = 'py-3 px-4 rounded-xl font-bold text-sm border-2 border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 transition flex items-center justify-center gap-2';
+            btnTrip.className = 'py-3 px-4 rounded-xl font-bold text-sm border-2 border-[#C8963E] bg-[#2D1E19] text-[#F4D77D] transition flex items-center justify-center gap-2';
+            badge.textContent = 'Program Tripati';
+            badge.className = 'status-badge prog-badge-tripati self-start sm:self-center';
+            saveBtn.className = 'bg-[#2D1E19] hover:bg-[#160F0C] text-[#F4D77D] border border-[#C8963E] px-6 py-3 rounded-xl font-bold transition w-full';
+        } else {
+            btnBhinn.className = 'py-3 px-4 rounded-xl font-bold text-sm border-2 border-[#A3496C] bg-[#FFF5F8] text-[#A3496C] transition flex items-center justify-center gap-2';
+            btnTrip.className = 'py-3 px-4 rounded-xl font-bold text-sm border-2 border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 transition flex items-center justify-center gap-2';
+            badge.textContent = 'Program Bhinnekastra';
+            badge.className = 'status-badge prog-badge-bhinn self-start sm:self-center';
+            saveBtn.className = 'bg-[#B05C36] hover:bg-[#8C4524] text-white px-6 py-3 rounded-xl font-bold transition w-full';
+        }
+
+        document.getElementById('twibbonPreviewTitle').textContent = `Pratinjau Frame ${adminTwibbonProgram} Saat Ini`;
+        document.getElementById('twibbonFileLabel').textContent = `Ganti Frame Twibbon ${adminTwibbonProgram} (Wajib PNG Transparan)`;
+        document.getElementById('twibbonCaptionLabel').textContent = `Caption Twibbon ${adminTwibbonProgram}`;
+        saveBtn.innerHTML = `<i class="fas fa-save mr-2"></i> Simpan Twibbon ${adminTwibbonProgram}`;
+
+        document.getElementById('twibbonCaption').value = data.caption || '';
+
+        const previewImg = document.getElementById('adminTwibbonPreview');
+        const emptyText = document.getElementById('adminTwibbonEmpty');
+
+        if (data.frameUrl) {
+            let frameUrl = data.frameUrl;
+            const match = frameUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || frameUrl.match(/id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                frameUrl = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w500`;
+            }
+            previewImg.src = frameUrl;
+            previewImg.classList.remove('hidden');
+            emptyText.classList.add('hidden');
+        } else {
+            previewImg.src = '';
+            previewImg.classList.add('hidden');
+            emptyText.classList.remove('hidden');
+        }
+    }
+
     async function loadTwibbonData() {
         showLoading(true, "Memuat pengaturan Twibbon...");
         try {
-            const response = await fetch(gasBaseUrl, { method: 'POST', body: JSON.stringify({ action: 'getTwibbon' }) });
+            const response = await fetch(gasBaseUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'getTwibbon', program: adminTwibbonProgram })
+            });
             const result = await response.json();
             if (result.success) {
-                document.getElementById('twibbonCaption').value = result.caption || "";
-                const previewImg = document.getElementById('adminTwibbonPreview');
-                const emptyText = document.getElementById('adminTwibbonEmpty');
-                
-                if (result.frameUrl) {
-                    let rawUrl = result.frameUrl;
-                    let frameUrl = rawUrl;
-                    const match = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/id=([a-zA-Z0-9_-]+)/);
-                    if (match && match[1]) {
-                        frameUrl = `https://drive.google.com/thumbnail?id=${match[1]}&sz=w500`; 
-                    }
-                    previewImg.src = frameUrl;
-                    previewImg.classList.remove('hidden');
-                    emptyText.classList.add('hidden');
+                if (result.configs) {
+                    twibbonConfigCache.Bhinnekastra = result.configs.Bhinnekastra || { frameUrl: '', caption: '' };
+                    twibbonConfigCache.Tripati = result.configs.Tripati || { frameUrl: '', caption: '' };
                 } else {
-                    previewImg.classList.add('hidden');
-                    emptyText.classList.remove('hidden');
+                    twibbonConfigCache[adminTwibbonProgram] = {
+                        frameUrl: result.frameUrl || '',
+                        caption: result.caption || ''
+                    };
                 }
+                renderAdminTwibbonUI();
             }
         } catch (e) {
             console.error("Gagal memuat data Twibbon:", e);
@@ -1822,7 +1917,7 @@
     }
 
     async function saveTwibbonAdmin() {
-        showLoading(true, "Menyimpan pengaturan Twibbon...");
+        showLoading(true, `Menyimpan Twibbon ${adminTwibbonProgram}...`);
         const frameFile = document.getElementById('twibbonFrame').files[0];
         const caption = document.getElementById('twibbonCaption').value;
         
@@ -1830,6 +1925,7 @@
             action: 'saveTwibbon',
             username: sessionStorage.getItem('adminUser'),
             password: sessionStorage.getItem('adminPass'),
+            program: adminTwibbonProgram,
             caption: caption
         };
 
@@ -1849,10 +1945,24 @@
 
     async function sendTwibbonPayload(payload) {
         try {
-            const response = await fetch(gasBaseUrl, { method: 'POST', body: JSON.stringify(payload) });
+            const response = await fetch(gasBaseUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
             const result = await response.json();
+            if (result.success) {
+                twibbonConfigCache[adminTwibbonProgram] = {
+                    frameUrl: result.frameUrl || '',
+                    caption: payload.caption || ''
+                };
+                document.getElementById('twibbonFrame').value = '';
+                renderAdminTwibbonUI();
+            }
             alert(result.message);
-        } catch (e) { alert("Gagal menyimpan."); }
+        } catch (e) {
+            alert("Gagal menyimpan pengaturan Twibbon.");
+        }
         showLoading(false);
     }
   </script>
