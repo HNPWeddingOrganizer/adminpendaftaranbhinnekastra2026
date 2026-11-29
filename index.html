@@ -85,6 +85,19 @@
     .filter-input { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 13px; width: 100%; outline: none; transition: 0.2s; }
     .filter-input:focus { border-color: var(--color-primary); background: #fff; }
 
+    /* Toggle Switch Pengaturan Portal */
+    .switch-wrap { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+    .switch-wrap input { opacity: 0; width: 0; height: 0; }
+    .switch-slider { position: absolute; cursor: pointer; inset: 0; background-color: #D6CEC3; transition: 0.25s; border-radius: 999px; }
+    .switch-slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background-color: #fff; transition: 0.25s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+    .switch-wrap input:checked + .switch-slider { background-color: #10B981; }
+    .switch-wrap input:checked + .switch-slider:before { transform: translateX(24px); }
+
+    .order-card { border: 2px solid #e5e7eb; border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: all 0.2s ease; background: #fff; }
+    .order-card:hover { border-color: var(--color-primary); }
+    .order-card.active-bhinn { border-color: #A3496C; background: #FFF5F8; box-shadow: 0 6px 16px rgba(163, 73, 108, 0.12); }
+    .order-card.active-tripati { border-color: #C8963E; background: #2D1E19; color: #F4D77D; box-shadow: 0 6px 16px rgba(22, 15, 12, 0.2); }
+
     /* MODAL POP-UP STYLES */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 50; justify-content: center; align-items: center; padding: 20px;}
     .modal-container { background: var(--bg-card); width: 100%; max-width: 680px; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); border: 1px solid var(--border-color); overflow: hidden; display: flex; flex-direction: column; max-height: 92vh;}
@@ -449,7 +462,7 @@
             <h2 class="font-bold text-[var(--color-primary)]">Admin Panel</h2>
             <button onclick="toggleSidebar()" class="md:hidden text-gray-500"><i class="fas fa-times"></i></button>
         </div>
-        <div class="p-4 flex flex-col gap-2 flex-1">
+        <div class="p-4 flex flex-col gap-2 flex-1 overflow-y-auto">
             <button onclick="switchTab('tabBhinnekastra')" class="w-full text-left px-4 py-3 rounded-xl font-semibold bg-[#F3EFE9] text-[#B05C36] hover:bg-[#EAE4DB] transition tab-menu flex items-center justify-between" id="menuBhinnekastra">
                 <span><i class="fas fa-users mr-2"></i> Bhinnekastra</span>
                 <span id="sidebarCountBhinn" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700">0</span>
@@ -460,6 +473,9 @@
             </button>
             <button onclick="switchTab('tabLogEdit')" class="w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100 transition tab-menu" id="menuLogEdit">
                 <i class="fas fa-history mr-2"></i> Log Edit Admin
+            </button>
+            <button onclick="switchTab('tabPortalConfig')" class="w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100 transition tab-menu" id="menuPortalConfig">
+                <i class="fas fa-sliders-h mr-2"></i> Atur Slide & Daftar
             </button>
             <button onclick="switchTab('tabTwibbon')" class="w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100 transition tab-menu" id="menuTwibbon">
                 <i class="fas fa-image mr-2"></i> Atur Twibbon
@@ -621,6 +637,151 @@
                 </div>
             </div>
 
+            <!-- TAB PENGATURAN SLIDE LOGIN & PENDAFTARAN -->
+            <div id="tabPortalConfig" class="tab-content hidden max-w-4xl mx-auto w-full space-y-6">
+                <div class="header-bar mb-0">
+                    <div>
+                        <h1 class="text-2xl font-bold">Pengaturan Slide Login & Pendaftaran</h1>
+                        <p class="text-sm mt-1" style="color: var(--text-muted);">Atur halaman pertama (slide sambutan), pembukaan pendaftaran, program aktif, dan urutan slide.</p>
+                    </div>
+                </div>
+
+                <!-- 1. Kontrol Fitur Utama -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 border-b pb-2">
+                        <i class="fas fa-toggle-on text-[#B05C36] mr-2"></i>1. Kontrol Halaman Utama & Pendaftaran
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl border border-gray-200 bg-[#faf8f5] flex items-center justify-between gap-4">
+                            <div>
+                                <p class="font-bold text-sm text-gray-800">Halaman Pertama Login (Slide)</p>
+                                <p class="text-xs text-gray-500 mt-0.5">Tampilkan layar slide sambutan & geser sebelum halaman login.</p>
+                            </div>
+                            <label class="switch-wrap">
+                                <input type="checkbox" id="cfgEnableOnboarding" checked onchange="updatePortalConfigPreview()">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-gray-200 bg-[#faf8f5] flex items-center justify-between gap-4">
+                            <div>
+                                <p class="font-bold text-sm text-gray-800">Fitur Pendaftaran (Daftar Akun)</p>
+                                <p class="text-xs text-gray-500 mt-0.5">Aktifkan atau tutup sementara formulir pendaftaran peserta baru.</p>
+                            </div>
+                            <label class="switch-wrap">
+                                <input type="checkbox" id="cfgEnableRegistration" checked onchange="updatePortalConfigPreview()">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Aktivasi Program Bhinnekastra & Tripati -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-5">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 border-b pb-2">
+                        <i class="fas fa-layer-group text-[#B05C36] mr-2"></i>2. Program Aktif (Berlaku untuk Slide & Pendaftaran)
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl border-2 border-pink-100 bg-pink-50/40 flex items-center justify-between gap-4">
+                            <div>
+                                <span class="status-badge prog-badge-bhinn mb-1">BHINNEKASTRA</span>
+                                <p class="font-bold text-sm text-gray-800">Aktifkan Program Bhinnekastra</p>
+                                <p class="text-xs text-gray-500 mt-0.5">Munculkan informasi Bhinnekastra di slide & opsi pendaftaran.</p>
+                            </div>
+                            <label class="switch-wrap">
+                                <input type="checkbox" id="cfgEnableBhinnekastra" checked onchange="updatePortalConfigPreview()">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="p-4 rounded-xl border-2 border-amber-200 bg-amber-50/50 flex items-center justify-between gap-4">
+                            <div>
+                                <span class="status-badge prog-badge-tripati mb-1">TRIPATI</span>
+                                <p class="font-bold text-sm text-gray-800">Aktifkan Program Tripati</p>
+                                <p class="text-xs text-gray-500 mt-0.5">Munculkan informasi Tripati di slide & opsi pendaftaran.</p>
+                            </div>
+                            <label class="switch-wrap">
+                                <input type="checkbox" id="cfgEnableTripati" checked onchange="updatePortalConfigPreview()">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Urutan Slide Pertama -->
+                    <div id="firstSlideOrderSection" class="pt-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-2">
+                            <i class="fas fa-sort-amount-down mr-1 text-[#B05C36]"></i> Urutan Slide Pertama (Saat Bhinnekastra & Tripati Keduanya Aktif)
+                        </label>
+                        <input type="hidden" id="cfgFirstSlideProgram" value="Bhinnekastra">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div id="orderCardBhinn" class="order-card active-bhinn" onclick="selectFirstSlideOrder('Bhinnekastra')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm"><i class="fas fa-flag mr-1.5 text-[#A3496C]"></i> Bhinnekastra di Slide 1</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-[#A3496C]">Urutan 1 → 2</span>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Slide 1: Bhinnekastra &bull; Slide 2: Tripati</p>
+                            </div>
+
+                            <div id="orderCardTripati" class="order-card" onclick="selectFirstSlideOrder('Tripati')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm"><i class="fas fa-award mr-1.5 text-[#C8963E]"></i> Tripati di Slide 1</span>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Urutan 1 → 2</span>
+                                </div>
+                                <p class="text-xs opacity-80 mt-1">Slide 1: Tripati &bull; Slide 2: Bhinnekastra</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="singleProgramOrderNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                        <i class="fas fa-info-circle mr-1"></i> <span id="singleProgramOrderText"></span>
+                    </div>
+                </div>
+
+                <!-- 3. Kustomisasi Teks Informasi Slide -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-gray-500 border-b pb-2">
+                        <i class="fas fa-pen-nib text-[#B05C36] mr-2"></i>3. Teks Informasi pada Slide Onboarding
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="space-y-3 p-4 rounded-xl bg-pink-50/40 border border-pink-100">
+                            <span class="status-badge prog-badge-bhinn">Teks Slide Bhinnekastra</span>
+                            <div>
+                                <label class="edit-label">Judul Slide Bhinnekastra</label>
+                                <input type="text" id="cfgSlideBhinnTitle" class="edit-input bg-white" placeholder="BHINNEKASTRA DPPI">
+                            </div>
+                            <div>
+                                <label class="edit-label">Deskripsi Slide Bhinnekastra</label>
+                                <textarea id="cfgSlideBhinnDesc" rows="3" class="edit-input bg-white" placeholder="Deskripsi singkat Bhinnekastra..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 p-4 rounded-xl bg-amber-50/40 border border-amber-200">
+                            <span class="status-badge prog-badge-tripati">Teks Slide Tripati</span>
+                            <div>
+                                <label class="edit-label">Judul Slide Tripati</label>
+                                <input type="text" id="cfgSlideTripatiTitle" class="edit-input bg-white" placeholder="TRIPATI DPPI 2026">
+                            </div>
+                            <div>
+                                <label class="edit-label">Deskripsi Slide Tripati</label>
+                                <textarea id="cfgSlideTripatiDesc" rows="3" class="edit-input bg-white" placeholder="Deskripsi singkat Tripati..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Live Preview -->
+                <div class="bg-[#faf8f5] p-5 rounded-2xl border border-[#D6CEC3] space-y-2">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#B05C36]"><i class="fas fa-eye mr-1"></i> Ringkasan Tampilan di Halaman Login & Daftar</p>
+                    <div id="portalConfigSummary" class="text-xs text-gray-700 space-y-1.5"></div>
+                </div>
+
+                <button onclick="savePortalConfigAdmin()" class="bg-[#B05C36] hover:bg-[#8C4524] text-white px-6 py-3.5 rounded-xl font-bold transition w-full shadow-md">
+                    <i class="fas fa-save mr-2"></i> Simpan Pengaturan Slide & Pendaftaran
+                </button>
+            </div>
+
             <!-- TAB ATUR TWIBBON -->
             <div id="tabTwibbon" class="tab-content hidden max-w-3xl mx-auto w-full">
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 w-full">
@@ -655,7 +816,7 @@
 
   <script>
     // GANTI DENGAN URL WEB APP TERBARU HASIL DEPLOY kode.gs
-    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycbwoGe8hzgF6Z3YUXHDkE1RurNFeImsVeox7WQvmbUnTGPwskQP3PDZVsRIkXj61UNF_/exec';
+    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycby_XQRAS_HqW4V1VBCyVYzWu9yByJtrzxAgmCkKV7sKR6VfKooDzc3xJRuBTBu8mkV3/exec';
     
     let allData = []; 
     let activeProgram = 'Bhinnekastra'; // 'Bhinnekastra' atau 'Tripati'
@@ -803,7 +964,6 @@
       document.getElementById('thKabupaten').classList.toggle('hidden', !isTripati);
       document.getElementById('pesertaMainTable').classList.toggle('tripati-table', isTripati);
 
-      // Sesuaikan grid kolom pencarian agar tetap seimbang
       const searchCol = document.getElementById('searchColWrap');
       const resetCol = document.getElementById('resetFilterColWrap');
       if (isTripati) {
@@ -1068,6 +1228,141 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    // --- PENGATURAN SLIDE LOGIN & PENDAFTARAN (PORTAL CONFIG) ---
+    function selectFirstSlideOrder(program) {
+      document.getElementById('cfgFirstSlideProgram').value = program;
+      const cardBhinn = document.getElementById('orderCardBhinn');
+      const cardTripati = document.getElementById('orderCardTripati');
+
+      cardBhinn.classList.remove('active-bhinn');
+      cardTripati.classList.remove('active-tripati');
+
+      if (program === 'Tripati') {
+        cardTripati.classList.add('active-tripati');
+      } else {
+        cardBhinn.classList.add('active-bhinn');
+      }
+      updatePortalConfigPreview();
+    }
+
+    function updatePortalConfigPreview() {
+      const enOnboarding = document.getElementById('cfgEnableOnboarding').checked;
+      const enReg = document.getElementById('cfgEnableRegistration').checked;
+      const enBhinn = document.getElementById('cfgEnableBhinnekastra').checked;
+      const enTripati = document.getElementById('cfgEnableTripati').checked;
+      const firstProg = document.getElementById('cfgFirstSlideProgram').value;
+
+      const orderSec = document.getElementById('firstSlideOrderSection');
+      const noticeSec = document.getElementById('singleProgramOrderNotice');
+      const noticeText = document.getElementById('singleProgramOrderText');
+
+      if (enBhinn && enTripati) {
+        orderSec.classList.remove('hidden');
+        noticeSec.classList.add('hidden');
+      } else {
+        orderSec.classList.add('hidden');
+        noticeSec.classList.remove('hidden');
+        if (enBhinn && !enTripati) {
+          noticeText.textContent = 'Hanya Bhinnekastra yang aktif. Slide dan formulir pendaftaran hanya menampilkan Bhinnekastra.';
+        } else if (!enBhinn && enTripati) {
+          noticeText.textContent = 'Hanya Tripati yang aktif. Slide dan formulir pendaftaran hanya menampilkan Tripati.';
+        } else {
+          noticeText.textContent = 'Kedua program nonaktif. Pendaftaran otomatis ditutup dan slide akan menampilkan informasi umum DPPI jika diaktifkan.';
+        }
+      }
+
+      // Ringkasan Preview
+      let slideSummary = '';
+      if (!enOnboarding) {
+        slideSummary = `<span class="font-bold text-red-600">Nonaktif</span> (Pengunjung langsung masuk ke halaman Login/Daftar).`;
+      } else if (enBhinn && enTripati) {
+        slideSummary = firstProg === 'Tripati'
+          ? `<span class="font-bold text-emerald-700">Aktif</span> &bull; Slide 1: <b>Tripati</b> &rarr; Slide 2: <b>Bhinnekastra</b>.`
+          : `<span class="font-bold text-emerald-700">Aktif</span> &bull; Slide 1: <b>Bhinnekastra</b> &rarr; Slide 2: <b>Tripati</b>.`;
+      } else if (enBhinn) {
+        slideSummary = `<span class="font-bold text-emerald-700">Aktif</span> &bull; Hanya menampilkan slide <b>Bhinnekastra</b>.`;
+      } else if (enTripati) {
+        slideSummary = `<span class="font-bold text-emerald-700">Aktif</span> &bull; Hanya menampilkan slide <b>Tripati</b>.`;
+      } else {
+        slideSummary = `<span class="font-bold text-amber-700">Aktif (Umum)</span> &bull; Tidak ada program aktif; slide menampilkan info umum DPPI.`;
+      }
+
+      let regSummary = '';
+      if (!enReg || (!enBhinn && !enTripati)) {
+        regSummary = `<span class="font-bold text-red-600">Ditutup</span> (Tab Daftar Akun disembunyikan & pendaftaran diblokir).`;
+      } else if (enBhinn && enTripati) {
+        regSummary = `<span class="font-bold text-emerald-700">Dibuka</span> &bull; Muncul 2 pilihan: <b>Bhinnekastra</b> & <b>Tripati</b> (Default: ${escapeHtml(firstProg)}).`;
+      } else if (enBhinn) {
+        regSummary = `<span class="font-bold text-emerald-700">Dibuka</span> &bull; Hanya muncul pilihan pendaftaran <b>Bhinnekastra</b>.`;
+      } else {
+        regSummary = `<span class="font-bold text-emerald-700">Dibuka</span> &bull; Hanya muncul pilihan pendaftaran <b>Tripati</b>.`;
+      }
+
+      document.getElementById('portalConfigSummary').innerHTML = `
+        <p><i class="fas fa-images w-4 text-[#B05C36]"></i> <b>Halaman Slide Login:</b> ${slideSummary}</p>
+        <p><i class="fas fa-user-plus w-4 text-[#B05C36]"></i> <b>Pendaftaran Peserta:</b> ${regSummary}</p>
+      `;
+    }
+
+    async function loadPortalConfigAdmin() {
+      showLoading(true, "Memuat pengaturan portal...");
+      try {
+        const response = await fetch(gasBaseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getPortalConfig' })
+        });
+        const result = await response.json();
+        if (result.success && result.config) {
+          const c = result.config;
+          document.getElementById('cfgEnableOnboarding').checked = !!c.enableOnboarding;
+          document.getElementById('cfgEnableRegistration').checked = !!c.enableRegistration;
+          document.getElementById('cfgEnableBhinnekastra').checked = !!c.enableBhinnekastra;
+          document.getElementById('cfgEnableTripati').checked = !!c.enableTripati;
+          document.getElementById('cfgSlideBhinnTitle').value = c.slideBhinnTitle || 'BHINNEKASTRA DPPI';
+          document.getElementById('cfgSlideBhinnDesc').value = c.slideBhinnDesc || 'Bukan sekadar ruang belajar, melainkan wadah pembinaan untuk mengenal nilai kepaskibrakaan.';
+          document.getElementById('cfgSlideTripatiTitle').value = c.slideTripatiTitle || 'TRIPATI DPPI 2026';
+          document.getElementById('cfgSlideTripatiDesc').value = c.slideTripatiDesc || 'Program evaluasi dan ujian CAT (PIP & TIU) untuk mengukur potensi dan prestasi kepaskibrakaan.';
+          selectFirstSlideOrder(c.firstSlideProgram === 'Tripati' ? 'Tripati' : 'Bhinnekastra');
+        }
+      } catch (e) {
+        console.error("Gagal memuat pengaturan portal:", e);
+        alert("Gagal memuat pengaturan portal dari server.");
+      }
+      showLoading(false);
+    }
+
+    async function savePortalConfigAdmin() {
+      showLoading(true, "Menyimpan pengaturan portal...");
+      const payload = {
+        action: 'savePortalConfig',
+        username: sessionStorage.getItem('adminUser'),
+        password: sessionStorage.getItem('adminPass'),
+        enableOnboarding: document.getElementById('cfgEnableOnboarding').checked,
+        enableRegistration: document.getElementById('cfgEnableRegistration').checked,
+        enableBhinnekastra: document.getElementById('cfgEnableBhinnekastra').checked,
+        enableTripati: document.getElementById('cfgEnableTripati').checked,
+        firstSlideProgram: document.getElementById('cfgFirstSlideProgram').value,
+        slideBhinnTitle: document.getElementById('cfgSlideBhinnTitle').value.trim(),
+        slideBhinnDesc: document.getElementById('cfgSlideBhinnDesc').value.trim(),
+        slideTripatiTitle: document.getElementById('cfgSlideTripatiTitle').value.trim(),
+        slideTripatiDesc: document.getElementById('cfgSlideTripatiDesc').value.trim()
+      };
+
+      try {
+        const response = await fetch(gasBaseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        alert(result.message || "Pengaturan berhasil disimpan.");
+      } catch (e) {
+        alert("Gagal menyimpan pengaturan portal. Periksa koneksi internet.");
+      }
+      showLoading(false);
     }
 
     // --- MODAL DETAIL & VIEWER ---
@@ -1476,6 +1771,12 @@
             document.getElementById('menuLogEdit').classList.remove('text-gray-600');
             document.getElementById('topbarTitle').textContent = 'Riwayat Log Edit Admin';
             renderAllAdminLogs();
+        } else if (tabId === 'tabPortalConfig') {
+            document.getElementById('tabPortalConfig').classList.remove('hidden');
+            document.getElementById('menuPortalConfig').classList.add('bg-[#F3EFE9]', 'text-[#B05C36]');
+            document.getElementById('menuPortalConfig').classList.remove('text-gray-600');
+            document.getElementById('topbarTitle').textContent = 'Pengaturan Slide & Pendaftaran';
+            loadPortalConfigAdmin();
         } else {
             document.getElementById('tabTwibbon').classList.remove('hidden');
             document.getElementById('menuTwibbon').classList.add('bg-[#F3EFE9]', 'text-[#B05C36]');
@@ -1484,7 +1785,6 @@
             loadTwibbonData();
         }
 
-        // Tutup sidebar otomatis di layar HP
         if (window.innerWidth < 768) {
             document.getElementById('sidebar').classList.add('-translate-x-full');
         }
