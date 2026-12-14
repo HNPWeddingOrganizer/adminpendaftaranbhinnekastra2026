@@ -52,7 +52,7 @@
     /* Dashboard Screen */
     .header-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; background: var(--bg-card); padding: 20px 30px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
     .table-container { background: var(--bg-card); border-radius: 16px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
-    table { width: 100%; border-collapse: collapse; min-width: 1360px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1480px; }
     th { background: var(--color-primary); color: white; padding: 16px; text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background 0.25s ease; }
     table.tripati-table th { background: #3A221B; color: #F4D77D; }
     td { padding: 16px; border-bottom: 1px solid #eee; font-size: 13px; vertical-align: middle; }
@@ -193,9 +193,9 @@
                       <span class="detail-label text-amber-800"><i class="fas fa-map-marker-alt mr-1"></i> Asal Kabupaten (Program Tripati)</span>
                       <span class="detail-value uppercase text-amber-950" id="mKabupaten">-</span>
                   </div>
-                  <div class="detail-box">
-                      <span class="detail-label">Nomor WA</span>
-                      <a href="#" id="mWaLink" target="_blank" class="detail-value text-blue-600 hover:underline">-</a>
+                  <div class="detail-box bg-emerald-50/70 border-emerald-200">
+                      <span class="detail-label text-emerald-700"><i class="fab fa-whatsapp mr-1"></i> Nomor WA (Klik untuk Kirim Ucapan & Link Grup)</span>
+                      <a href="#" id="mWaLink" class="detail-value text-emerald-700 hover:text-emerald-900 hover:underline inline-flex items-center gap-1.5">-</a>
                   </div>
                   <div class="detail-box">
                       <span class="detail-label">Jenis Kelamin</span>
@@ -471,6 +471,9 @@
                 <span><i class="fas fa-award mr-2"></i> Dashboard Tripati</span>
                 <span id="sidebarCountTripati" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0</span>
             </button>
+            <button onclick="switchTab('tabGroupLinks')" class="w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100 transition tab-menu" id="menuGroupLinks">
+                <i class="fab fa-whatsapp mr-2 text-emerald-600"></i> Link Grup WA
+            </button>
             <button onclick="switchTab('tabLogEdit')" class="w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-600 hover:bg-gray-100 transition tab-menu" id="menuLogEdit">
                 <i class="fas fa-history mr-2"></i> Log Edit Admin
             </button>
@@ -508,6 +511,10 @@
                         </div>
                         <p class="text-sm mt-1" id="dashboardSubheading" style="color: var(--text-muted);">Kelola status kelulusan dan edit data peserta seleksi Bhinnekastra.</p>
                     </div>
+                    <button type="button" onclick="switchTab('tabGroupLinks')" id="btnQuickGroupLinkStatus" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100">
+                        <i class="fab fa-whatsapp text-base"></i>
+                        <span id="quickGroupLinkText">Atur Link Grup WA</span>
+                    </button>
                 </div>
 
                 <!-- STATISTIC CARDS -->
@@ -537,7 +544,7 @@
                             <label class="text-xs font-semibold text-gray-500 uppercase mb-1 block">Pencarian</label>
                             <div class="relative">
                                 <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
-                                <input type="text" id="filterSearch" class="filter-input pl-9" placeholder="Nama, NIK, Instansi..." onkeyup="applyFilters()">
+                                <input type="text" id="filterSearch" class="filter-input pl-9" placeholder="Nama, NIK, Instansi, WA..." onkeyup="applyFilters()">
                             </div>
                         </div>
                         <div class="md:col-span-2 hidden" id="filterKabupatenWrap">
@@ -589,6 +596,7 @@
                         <th>Foto</th>
                         <th>NIK</th>
                         <th>Nama Lengkap</th>
+                        <th>No. WhatsApp</th>
                         <th>Asal Instansi</th>
                         <th id="thKabupaten" class="hidden">Asal Kabupaten</th>
                         <th>J.K</th>
@@ -602,6 +610,56 @@
                     <tbody id="tableBody"></tbody>
                   </table>
                 </div>
+            </div>
+
+            <!-- TAB PENGATURAN LINK GRUP WHATSAPP BHINNEKASTRA & TRIPATI -->
+            <div id="tabGroupLinks" class="tab-content hidden max-w-4xl mx-auto w-full space-y-6">
+                <div class="header-bar mb-0">
+                    <div>
+                        <h1 class="text-2xl font-bold"><i class="fab fa-whatsapp text-emerald-600 mr-2"></i>Pengaturan Link Grup WhatsApp</h1>
+                        <p class="text-sm mt-1" style="color: var(--text-muted);">Atur tautan Grup WhatsApp resmi Bhinnekastra dan Tripati. Saat nomor WA peserta diklik, ucapan selamat & tautan grup otomatis terisi.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Input Grup Bhinnekastra -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-pink-100 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="status-badge prog-badge-bhinn"><i class="fas fa-flag mr-1"></i> BHINNEKASTRA</span>
+                            <span id="badgeStatusLinkBhinn" class="text-[11px] font-bold text-amber-600">Belum Diatur</span>
+                        </div>
+                        <div>
+                            <label for="inputWaGroupBhinn" class="edit-label">Link Grup WhatsApp Bhinnekastra</label>
+                            <input type="url" id="inputWaGroupBhinn" class="edit-input bg-white" placeholder="https://chat.whatsapp.com/xxxxxxxxxxxx" oninput="updateWaMessagePreviews()">
+                            <p class="text-[11px] text-gray-500 mt-1.5">Tempelkan link undangan grup WhatsApp peserta Bhinnekastra.</p>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                            <p class="text-[11px] font-bold uppercase text-emerald-800 mb-1.5"><i class="fab fa-whatsapp mr-1"></i> Pratinjau Pesan WA Bhinnekastra</p>
+                            <pre id="previewWaBhinn" class="text-xs text-gray-700 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <!-- Input Grup Tripati -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-2 border-amber-200 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="status-badge prog-badge-tripati"><i class="fas fa-award mr-1"></i> TRIPATI</span>
+                            <span id="badgeStatusLinkTripati" class="text-[11px] font-bold text-amber-600">Belum Diatur</span>
+                        </div>
+                        <div>
+                            <label for="inputWaGroupTripati" class="edit-label">Link Grup WhatsApp Tripati</label>
+                            <input type="url" id="inputWaGroupTripati" class="edit-input bg-white" placeholder="https://chat.whatsapp.com/xxxxxxxxxxxx" oninput="updateWaMessagePreviews()">
+                            <p class="text-[11px] text-gray-500 mt-1.5">Tempelkan link undangan grup WhatsApp peserta Tripati.</p>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                            <p class="text-[11px] font-bold uppercase text-emerald-800 mb-1.5"><i class="fab fa-whatsapp mr-1"></i> Pratinjau Pesan WA Tripati</p>
+                            <pre id="previewWaTripati" class="text-xs text-gray-700 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveGroupLinksAdmin()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3.5 rounded-xl font-bold transition w-full shadow-md">
+                    <i class="fas fa-save mr-2"></i> Simpan Link Grup WhatsApp Bhinnekastra & Tripati
+                </button>
             </div>
 
             <!-- TAB LOG EDIT ADMIN (HANYA TERLIHAT DI ADMIN) -->
@@ -836,11 +894,15 @@
 
   <script>
     // URL WEB APP TERBARU HASIL DEPLOY kode.gs
-    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycby6sFC3UN6sPKmcJqp4zpsXxpht2u8VsONppmDQqoxVJxRqVK2nH4qHjKNLt-gMKpl4/exec';
+    const gasBaseUrl = 'https://script.google.com/macros/s/AKfycbzIRnQQtIBa0L9unM89evsYWVKED1EIVXx0MVsbMDRtV60Vp6Hr4tM-l9PUi1EjS4IL/exec';
     
     let allData = []; 
     let activeProgram = 'Bhinnekastra'; // 'Bhinnekastra' atau 'Tripati'
     let activeStatusFilter = 'all'; 
+    let groupLinksCache = {
+      bhinnekastra: '',
+      tripati: ''
+    };
 
     function escapeHtml(str) {
       return String(str === undefined || str === null ? '' : str)
@@ -857,6 +919,194 @@
 
     function getProgramData() {
       return allData.filter(p => normalizeProgram(p.program) === activeProgram);
+    }
+
+    // --- HELPER NOMOR WHATSAPP & PESAN UCAPAN SELAMAT + LINK GRUP ---
+    function normalizePhoneDigits(phone) {
+      let num = String(phone || '').replace(/\D/g, '');
+      if (num.startsWith('0')) {
+        num = '62' + num.slice(1);
+      } else if (num.startsWith('8')) {
+        num = '62' + num;
+      }
+      return num;
+    }
+
+    function findPesertaByPhone(telepon, fallbackNik) {
+      const targetDigits = normalizePhoneDigits(telepon);
+
+      // Cocokkan nomor WhatsApp dan NIK agar akurat jika ada nomor sama
+      if (fallbackNik && targetDigits) {
+        const matchBoth = allData.find(x =>
+          String(x.nik) === String(fallbackNik) &&
+          normalizePhoneDigits(x.telepon) === targetDigits
+        );
+        if (matchBoth) return matchBoth;
+      }
+
+      // Ambil data peserta dari database berdasarkan nomor WhatsApp
+      if (targetDigits) {
+        const matchByPhone = allData.find(x => normalizePhoneDigits(x.telepon) === targetDigits);
+        if (matchByPhone) return matchByPhone;
+      }
+
+      if (fallbackNik) {
+        return allData.find(x => String(x.nik) === String(fallbackNik)) || null;
+      }
+      return null;
+    }
+
+    function buildWhatsAppMessage(namaPeserta, program, linkGrup) {
+      const progName = normalizeProgram(program);
+      const nama = String(namaPeserta || 'Peserta').trim().toUpperCase();
+      const linkText = linkGrup ? linkGrup : '(Link Grup WhatsApp belum diatur oleh Admin)';
+
+      return (
+        `Halo *${nama}*,\n\n` +
+        `Selamat! 🎉\n` +
+        `Anda dinyatakan lolos verifikasi pendaftaran program *${progName} DPPI Kota Yogyakarta 2026*.\n\n` +
+        `Selanjutnya, silakan segera bergabung ke Grup WhatsApp resmi peserta *${progName}* melalui link berikut untuk mendapatkan informasi dan arahan lebih lanjut:\n` +
+        `${linkText}\n\n` +
+        `Mohon segera bergabung ya. Terima kasih!\n` +
+        `Salam Pancasila,\n` +
+        `*Panitia ${progName} - DPPI Kota Yogyakarta 2026*`
+      );
+    }
+
+    function getWhatsAppUrlForPeserta(peserta) {
+      if (!peserta || !peserta.telepon) return '#';
+      const num = normalizePhoneDigits(peserta.telepon);
+      if (!num) return '#';
+      const prog = normalizeProgram(peserta.program);
+      const linkGrup = prog === 'Tripati' ? groupLinksCache.tripati : groupLinksCache.bhinnekastra;
+      const pesan = buildWhatsAppMessage(peserta.nama, prog, linkGrup);
+      return `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(pesan)}`;
+    }
+
+    function openWhatsAppPeserta(telepon, nik) {
+      const peserta = findPesertaByPhone(telepon, nik);
+      if (!peserta || !peserta.telepon) {
+        alert('Nomor WhatsApp peserta tidak ditemukan di database.');
+        return;
+      }
+
+      const num = normalizePhoneDigits(peserta.telepon);
+      if (!num) {
+        alert('Format nomor WhatsApp peserta tidak valid.');
+        return;
+      }
+
+      const prog = normalizeProgram(peserta.program);
+      const linkGrup = prog === 'Tripati' ? groupLinksCache.tripati : groupLinksCache.bhinnekastra;
+
+      if (!linkGrup) {
+        const aturSekarang = confirm(
+          `Link Grup WhatsApp untuk program ${prog} belum diatur oleh Admin.\n\n` +
+          `Klik OK untuk mengatur Link Grup WA sekarang, atau klik Batal untuk tetap membuka WhatsApp.`
+        );
+        if (aturSekarang) {
+          closeDetailModal();
+          switchTab('tabGroupLinks');
+          return;
+        }
+      }
+
+      const pesan = buildWhatsAppMessage(peserta.nama, prog, linkGrup);
+      const waUrl = `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(pesan)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function updateQuickGroupLinkBadge() {
+      const isTripati = activeProgram === 'Tripati';
+      const link = isTripati ? groupLinksCache.tripati : groupLinksCache.bhinnekastra;
+      const btn = document.getElementById('btnQuickGroupLinkStatus');
+      const txt = document.getElementById('quickGroupLinkText');
+      if (!btn || !txt) return;
+
+      if (link) {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+        txt.textContent = `Link Grup WA ${activeProgram}: Aktif`;
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold border transition bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+        txt.textContent = `Link Grup WA ${activeProgram} Belum Diatur`;
+      }
+    }
+
+    function updateWaMessagePreviews() {
+      const linkBhinn = (document.getElementById('inputWaGroupBhinn')?.value || '').trim();
+      const linkTripati = (document.getElementById('inputWaGroupTripati')?.value || '').trim();
+
+      const badgeBhinn = document.getElementById('badgeStatusLinkBhinn');
+      const badgeTripati = document.getElementById('badgeStatusLinkTripati');
+
+      if (badgeBhinn) {
+        badgeBhinn.textContent = linkBhinn ? 'Sudah Diatur' : 'Belum Diatur';
+        badgeBhinn.className = linkBhinn ? 'text-[11px] font-bold text-emerald-600' : 'text-[11px] font-bold text-amber-600';
+      }
+      if (badgeTripati) {
+        badgeTripati.textContent = linkTripati ? 'Sudah Diatur' : 'Belum Diatur';
+        badgeTripati.className = linkTripati ? 'text-[11px] font-bold text-emerald-600' : 'text-[11px] font-bold text-amber-600';
+      }
+
+      const prevBhinn = document.getElementById('previewWaBhinn');
+      const prevTripati = document.getElementById('previewWaTripati');
+      if (prevBhinn) prevBhinn.textContent = buildWhatsAppMessage('NAMA PESERTA', 'Bhinnekastra', linkBhinn);
+      if (prevTripati) prevTripati.textContent = buildWhatsAppMessage('NAMA PESERTA', 'Tripati', linkTripati);
+    }
+
+    async function loadGroupLinksAdmin() {
+      showLoading(true, "Memuat Link Grup WhatsApp...");
+      try {
+        const response = await fetch(gasBaseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getGroupLinks' })
+        });
+        const result = await response.json();
+        if (result.success && result.links) {
+          groupLinksCache.bhinnekastra = result.links.bhinnekastra || '';
+          groupLinksCache.tripati = result.links.tripati || '';
+        }
+      } catch (e) {
+        console.error("Gagal memuat link grup WA:", e);
+      }
+
+      document.getElementById('inputWaGroupBhinn').value = groupLinksCache.bhinnekastra;
+      document.getElementById('inputWaGroupTripati').value = groupLinksCache.tripati;
+      updateWaMessagePreviews();
+      updateQuickGroupLinkBadge();
+      showLoading(false);
+    }
+
+    async function saveGroupLinksAdmin() {
+      const linkBhinn = document.getElementById('inputWaGroupBhinn').value.trim();
+      const linkTripati = document.getElementById('inputWaGroupTripati').value.trim();
+
+      showLoading(true, "Menyimpan Link Grup WhatsApp...");
+      try {
+        const response = await fetch(gasBaseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveGroupLinks',
+            username: sessionStorage.getItem('adminUser'),
+            password: sessionStorage.getItem('adminPass'),
+            bhinnekastra: linkBhinn,
+            tripati: linkTripati
+          })
+        });
+        const result = await response.json();
+        if (result.success) {
+          groupLinksCache.bhinnekastra = linkBhinn;
+          groupLinksCache.tripati = linkTripati;
+          updateWaMessagePreviews();
+          updateQuickGroupLinkBadge();
+        }
+        alert(result.message || "Link Grup WhatsApp berhasil disimpan.");
+      } catch (e) {
+        alert("Gagal menyimpan Link Grup WhatsApp. Periksa koneksi internet.");
+      }
+      showLoading(false);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -923,6 +1173,11 @@
             program: normalizeProgram(item.program),
             asalKabupaten: item.asalKabupaten || '-'
           }));
+          if (result.groupLinks) {
+            groupLinksCache.bhinnekastra = result.groupLinks.bhinnekastra || '';
+            groupLinksCache.tripati = result.groupLinks.tripati || '';
+          }
+          updateQuickGroupLinkBadge();
           updateSidebarCounts();
           populateKabupatenFilter();
           updateStatisticCards();
@@ -993,6 +1248,7 @@
         searchCol.className = 'md:col-span-4';
         resetCol.className = 'md:col-span-2';
       }
+      updateQuickGroupLinkBadge();
     }
 
     // --- LOGIKA STATISTIK & FILTERING ---
@@ -1060,7 +1316,7 @@
             
             if (!statusMatch) return false;
 
-            const textGabung = `${p.nik} ${p.nama} ${p.asalSekolah} ${p.asalKabupaten || ''}`.toLowerCase();
+            const textGabung = `${p.nik} ${p.nama} ${p.telepon || ''} ${p.asalSekolah} ${p.asalKabupaten || ''}`.toLowerCase();
             if (search && !textGabung.includes(search)) return false;
 
             if (activeProgram === 'Tripati' && kabFilter !== 'all') {
@@ -1093,7 +1349,7 @@
       tbody.innerHTML = '';
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${isTripati ? 14 : 13}" class="text-center py-8 text-gray-500">Tidak ada data pendaftar ${escapeHtml(activeProgram)} yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isTripati ? 15 : 14}" class="text-center py-8 text-gray-500">Tidak ada data pendaftar ${escapeHtml(activeProgram)} yang sesuai.</td></tr>`;
         return;
       }
 
@@ -1110,6 +1366,12 @@
         const safeNik = escapeHtml(peserta.nik);
         const btnBerkasHtml = peserta.fileBukti 
             ? `<button onclick="openFileViewer('${escapeHtml(peserta.fileBukti)}')" class="text-blue-600 hover:text-blue-800 underline text-xs font-semibold whitespace-nowrap"><i class="fas fa-eye"></i> Berkas</button>`
+            : `<span class="text-gray-400 text-xs italic">-</span>`;
+
+        const waButtonHtml = peserta.telepon
+            ? `<button type="button" data-wa="${escapeHtml(peserta.telepon)}" data-nik="${safeNik}" onclick="openWhatsAppPeserta(this.dataset.wa, this.dataset.nik)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition whitespace-nowrap" title="Kirim ucapan selamat & link grup WA ${escapeHtml(activeProgram)}">
+                 <i class="fab fa-whatsapp text-sm"></i> ${escapeHtml(peserta.telepon)}
+               </button>`
             : `<span class="text-gray-400 text-xs italic">-</span>`;
             
         let jkSingkat = (peserta.jenisKelamin || '').toLowerCase().includes('perempuan') ? 'P' : 'L';
@@ -1166,6 +1428,7 @@
             </button>
             ${logBadgeHtml}
           </td>
+          <td>${waButtonHtml}</td>
           <td class="uppercase">${escapeHtml(peserta.asalSekolah || '-')}</td>
           ${kabCellHtml}
           <td class="text-center">${jkSingkat}</td>
@@ -1293,7 +1556,6 @@
         }
       }
 
-      // Ringkasan Preview
       let slideSummary = '';
       if (!enOnboarding) {
         slideSummary = `<span class="font-bold text-red-600">Nonaktif</span> (Pengunjung langsung masuk ke halaman Login/Daftar).`;
@@ -1440,13 +1702,18 @@
         document.getElementById('mTimestamp').textContent = detailWaktuDaftar;
         document.getElementById('mWaktuVerifikasi').textContent = p.waktuVerifikasi || 'Belum diverifikasi';
         
+        const mWaLink = document.getElementById('mWaLink');
         if (p.telepon) {
-            const num = String(p.telepon).replace(/\D/g, '').replace(/^0/, '62');
-            document.getElementById('mWaLink').textContent = p.telepon;
-            document.getElementById('mWaLink').href = 'https://wa.me/' + num;
+            mWaLink.innerHTML = `<i class="fab fa-whatsapp text-base"></i> <span>${escapeHtml(p.telepon)}</span>`;
+            mWaLink.href = getWhatsAppUrlForPeserta(p);
+            mWaLink.onclick = (e) => {
+                e.preventDefault();
+                openWhatsAppPeserta(p.telepon, p.nik);
+            };
         } else {
-            document.getElementById('mWaLink').textContent = '-';
-            document.getElementById('mWaLink').href = '#';
+            mWaLink.textContent = '-';
+            mWaLink.href = '#';
+            mWaLink.onclick = (e) => e.preventDefault();
         }
 
         const btnBerkas = document.getElementById('btnLihatBerkas');
@@ -1764,7 +2031,7 @@
     function switchTab(tabId) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
         document.querySelectorAll('.tab-menu').forEach(el => {
-            el.classList.remove('bg-[#F3EFE9]', 'text-[#B05C36]', 'bg-[#2D1E19]', 'text-[#F4D77D]');
+            el.classList.remove('bg-[#F3EFE9]', 'text-[#B05C36]', 'bg-[#2D1E19]', 'text-[#F4D77D]', 'bg-emerald-50', 'text-emerald-700');
             el.classList.add('text-gray-600');
         });
 
@@ -1785,6 +2052,12 @@
             populateKabupatenFilter();
             resetFilters();
             updateStatisticCards();
+        } else if (tabId === 'tabGroupLinks') {
+            document.getElementById('tabGroupLinks').classList.remove('hidden');
+            document.getElementById('menuGroupLinks').classList.add('bg-emerald-50', 'text-emerald-700');
+            document.getElementById('menuGroupLinks').classList.remove('text-gray-600');
+            document.getElementById('topbarTitle').textContent = 'Pengaturan Link Grup WA';
+            loadGroupLinksAdmin();
         } else if (tabId === 'tabLogEdit') {
             document.getElementById('tabLogEdit').classList.remove('hidden');
             document.getElementById('menuLogEdit').classList.add('bg-[#F3EFE9]', 'text-[#B05C36]');
